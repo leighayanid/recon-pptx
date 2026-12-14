@@ -22,25 +22,27 @@ npm run dev        # opens http://localhost:3030
 
 1. **Work offline.** Fonts are bundled, so nothing loads from the internet. Run `npm run build` once; `dist/` is a static copy you can open with `npm run preview`.
 2. **Make a PDF backup:** `npm run export` writes `recon-pitch.pdf`. Put it on a USB drive in case the venue laptop can't run Node.
-3. **Fill in the placeholders** in `qa.md` (traction, use of funds) and check the ask on slide 9.
+3. **Fill in the placeholders** in `qa.md` (traction, use of funds) and the ✏️ note on slide 8, and check the team and ask on slide 8.
 4. **Rehearse against the clock.** The script in the speaker notes is about 2:50 at a relaxed pace.
 
 ## Run of show (3:00)
 
-| # | Slide | Time |
-|---|---|---|
-| 1 | Cover: run OSINT tools without the command line | 0:00 |
-| 2 | Problem: the tools are free, almost no one can use them | 0:12 |
-| 3 | Why it matters here: PH talent gap and breaches | 0:35 |
-| 4 | Solution: point, click, investigate | 0:52 |
-| 5 | Live product: a scam seller's footprint in 4s | 1:07 |
-| 6 | Agent mode: describe the goal, approve the plan | 1:35 |
-| 7 | Our edge: the engine underneath | 2:00 |
-| 8 | Market and business model | 2:15 |
-| 9 | Where we are and our ask | 2:35 |
-| 10 | Close: Salamat po! | 2:52 |
+| # | Slide | Time | Judging criterion |
+|---|---|---|---|
+| 1 | Cover: an AI investigator that shows its evidence | 0:00 | |
+| 2 | Problem: the tools are free, the expertise isn't | 0:12 | Problem & solution |
+| 3 | Why it matters here: PH talent gap and breaches | 0:32 | Problem & solution |
+| 4 | Solution: describe the goal, Recon investigates | 0:50 | Problem & solution |
+| 5 | Live product: Agent mode, one sentence to a cited report | 1:05 | Innovation & technology |
+| 6 | Our edge: autonomous, but never unaccountable | 1:40 | Innovation & technology |
+| 7 | Market and business model | 2:02 | Market & business model |
+| 8 | Traction, team and ask | 2:22 | Traction, scalability, team |
+| 9 | Close: Salamat po! | 2:50 | |
+| 10 | Appendix: manual mode (Q&A backup only) | — | |
 
-The animated scenes (terminal, product demo, agent run, counters, market bars) restart every time you land on their slide, so you can go back to replay them.
+Slide 10 sits after the close on purpose: jump to it only if a judge asks about running tools by hand or about people lookups.
+
+The animated scenes (terminal, agent run, product demo, counters, market bars) restart every time you land on their slide, so you can go back to replay them.
 
 ## Structure
 

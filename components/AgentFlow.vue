@@ -1,8 +1,11 @@
 <script setup lang="ts">
 /**
- * Agent mode scene: plain-language goal → scoped plan (the built-in
- * "External attack surface" playbook) → tools run → report where every
- * finding cites the run behind it → a weekly watch. Sample data only.
+ * Agent mode scene, mirroring how the real runner behaves:
+ * plain-language goal → brief screened and ownership checked → approved
+ * plan (the "External attack surface" playbook) runs on Autopilot → the
+ * agent adds a follow-up step from what it found → the scope guard stops a
+ * host outside the scope and asks the user → a report where every finding
+ * cites the tool output lines behind it → a weekly watch. Sample data only.
  */
 import { ref } from 'vue'
 import { typeInto, useTimeline } from '../utils/timeline'
@@ -13,20 +16,22 @@ const STEPS = [
   { tool: 'WHOIS', why: 'Registrar and name servers' },
   { tool: 'crt.sh', why: 'Subdomains from certificates' },
   { tool: 'Sublist3r', why: 'Subdomains from search engines' },
-  { tool: 'DNSRecon', why: 'DNS, SPF and DMARC records' },
   { tool: 'Wayback', why: 'Forgotten pages and old endpoints' },
   { tool: 'WhatWeb', why: 'Software running on live hosts' },
+  { tool: 'DNSRecon', why: 'DNS on the 14 subdomains found', added: true },
 ]
 
 const FINDINGS = [
-  { sev: 'high', text: 'staging.bayan.example runs WordPress 5.2 (2019)', ref: 6 },
-  { sev: 'med', text: 'Admin login page indexed in the Wayback Machine', ref: 5 },
-  { sev: 'med', text: 'No DMARC record: email can be spoofed', ref: 4 },
+  { sev: 'high', text: 'staging.bayan.example runs WordPress 5.2 (2019)', ref: 'WhatWeb · L3' },
+  { sev: 'med', text: 'Admin login page archived in the Wayback Machine', ref: 'Wayback · L41' },
+  { sev: 'med', text: 'No DMARC record: email can be spoofed', ref: 'DNSRecon · L9' },
 ]
 
 const goal = ref('')
 const planShown = ref(false)
 const stepState = ref<number[]>([]) // 0 queued, 1 running, 2 done
+const addedShown = ref(false)
+const guardShown = ref(false)
 const reportShown = ref(0)
 const watchShown = ref(false)
 
@@ -35,25 +40,39 @@ useTimeline({
     goal.value = ''
     planShown.value = false
     stepState.value = STEPS.map(() => 0)
+    addedShown.value = false
+    guardShown.value = false
     reportShown.value = 0
     watchShown.value = false
   },
   async play(t) {
     await t.wait(500)
-    await typeInto(t, v => (goal.value = v), GOAL, 30)
+    await typeInto(t, v => (goal.value = v), GOAL, 28)
     await t.wait(450)
     planShown.value = true
     await t.wait(700)
-    // run in two lanes like the real dispatcher (max in-flight jobs)
-    for (let i = 0; i < STEPS.length; i += 2) {
+    // the approved plan runs in two lanes, like the real dispatcher (max in-flight jobs)
+    const planned = STEPS.length - 1
+    for (let i = 0; i < planned; i += 2) {
       stepState.value[i] = 1
-      if (i + 1 < STEPS.length) stepState.value[i + 1] = 1
-      await t.wait(520)
+      if (i + 1 < planned) stepState.value[i + 1] = 1
+      await t.wait(480)
       stepState.value[i] = 2
-      await t.wait(180)
-      if (i + 1 < STEPS.length) stepState.value[i + 1] = 2
+      await t.wait(160)
+      if (i + 1 < planned) stepState.value[i + 1] = 2
+      // after the subdomain sources finish, the agent plans a follow-up on its own
+      if (i === 0) {
+        await t.wait(200)
+        addedShown.value = true
+      }
     }
-    await t.wait(400)
+    const last = STEPS.length - 1
+    stepState.value[last] = 1
+    await t.wait(300)
+    guardShown.value = true
+    await t.wait(500)
+    stepState.value[last] = 2
+    await t.wait(350)
     for (let i = 1; i <= FINDINGS.length; i++) {
       reportShown.value = i
       await t.wait(380)
@@ -65,6 +84,8 @@ useTimeline({
     goal.value = GOAL
     planShown.value = true
     stepState.value = STEPS.map(() => 2)
+    addedShown.value = true
+    guardShown.value = true
     reportShown.value = FINDINGS.length
     watchShown.value = true
   },
@@ -87,30 +108,36 @@ useTimeline({
       <div class="panel surface" :class="{ show: planShown }">
         <div class="ph">
           <span class="h">Plan</span>
-          <span class="tag mono">guided · 6 steps</span>
+          <span class="tag mono">autopilot · plan approved</span>
         </div>
         <div class="scope">
-          <span class="ok">✓</span> Scope verified: <span class="mono">bayan.example</span>
-          <span class="text-faint">· own organisation</span>
+          <span class="ok">✓</span> Brief screened · ownership verified: <span class="mono">bayan.example</span>
         </div>
         <ol class="steps">
-          <li v-for="(s, i) in STEPS" :key="s.tool" :class="`s${stepState[i]}`">
-            <span class="st">
-              <svg v-if="stepState[i] === 2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7" /></svg>
-              <svg v-else-if="stepState[i] === 1" class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56" /></svg>
-              <span v-else class="num mono">{{ i + 1 }}</span>
-            </span>
-            <span class="tool mono">{{ s.tool }}</span>
-            <span class="why">{{ s.why }}</span>
-          </li>
+          <template v-for="(s, i) in STEPS" :key="s.tool">
+            <li v-if="!s.added || addedShown" :class="[`s${stepState[i]}`, { added: s.added }]">
+              <span class="st">
+                <svg v-if="stepState[i] === 2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7" /></svg>
+                <svg v-else-if="stepState[i] === 1" class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.56" /></svg>
+                <span v-else class="num mono">{{ i + 1 }}</span>
+              </span>
+              <span class="tool mono">{{ s.tool }}</span>
+              <span class="why">{{ s.why }}</span>
+              <span v-if="s.added" class="by mono">added by agent</span>
+            </li>
+          </template>
         </ol>
+        <div class="guard" :class="{ show: guardShown }">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" /><path d="M12 9v4M12 16h.01" /></svg>
+          <span><b class="mono">old-cdn.partner.net</b> is outside the scope. <span class="text-muted">Paused and asked you first.</span></span>
+        </div>
       </div>
 
       <!-- report -->
       <div class="panel surface report" :class="{ show: reportShown > 0 }">
         <div class="ph">
           <span class="h">Report</span>
-          <span class="tag mono">every finding cites its source</span>
+          <span class="tag mono">every finding cites its evidence</span>
         </div>
         <ul class="findings">
           <li v-for="(f, i) in FINDINGS.slice(0, reportShown)" :key="i">
@@ -266,6 +293,50 @@ useTimeline({
   color: var(--muted-fg);
 }
 
+.steps li.added {
+  grid-template-columns: 22px 78px 1fr auto;
+  animation: rise 0.4s var(--ease-out) both;
+}
+
+.steps .by {
+  font-size: 10px;
+  color: var(--primary);
+  border: 1px solid hsl(217 91% 60% / 0.45);
+  background: hsl(217 91% 60% / 0.1);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+.guard {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  padding: 8px 10px;
+  border: 1px solid hsl(38 92% 58% / 0.4);
+  background: hsl(38 92% 58% / 0.08);
+  border-radius: 7px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: all 0.45s var(--ease-out);
+}
+
+.guard.show {
+  opacity: 1;
+  transform: none;
+}
+
+.guard svg {
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--warning);
+}
+
+.guard b {
+  font-weight: 500;
+}
+
 .steps li.s0 .why {
   color: var(--faint);
 }
@@ -357,7 +428,11 @@ useTimeline({
 
 .cite {
   color: var(--primary);
-  font-size: 11.5px;
+  font-size: 11px;
+  white-space: nowrap;
+  border: 1px solid hsl(217 91% 60% / 0.35);
+  border-radius: 5px;
+  padding: 0 6px;
 }
 
 .watch {
