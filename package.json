@@ -1,0 +1,21 @@
+{
+  "name": "recon-bataan-startup-day",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --open",
+    "build": "slidev build",
+    "export": "slidev export --timeout 60000 --wait 1500 --output recon-pitch.pdf",
+    "preview": "npx serve dist"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@slidev/cli": "^53.3.0",
+    "@slidev/theme-default": "^0.25.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "playwright-chromium": "^1.66.0"
+  }
+}

@@ -1,0 +1,309 @@
+/*
+ * Recon pitch deck: brand tokens
+ *
+ * Mirrors recon/app/globals.css (dark theme): zinc greys carry everything,
+ * one sober blue marks the key idea on each slide, green/red are reserved
+ * for run states. Geist Sans for prose, Geist Mono for anything "machine".
+ * No gradients, glows or decorative colour.
+ */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
+:root {
+  --bg: hsl(240 6% 4%);          /* #09090b-ish */
+  --card: hsl(240 5% 6.5%);
+  --popover: hsl(240 5% 8%);
+  --fg: hsl(0 0% 96%);
+  --muted: hsl(240 4% 10%);
+  --muted-fg: hsl(240 5% 62%);
+  --faint: hsl(240 4% 40%);
+  --border: hsl(240 4% 15%);
+  --border-strong: hsl(240 4% 22%);
+  --primary: hsl(217 91% 60%);   /* the one blue */
+  --success: hsl(152 52% 50%);
+  --warning: hsl(38 92% 58%);
+  --danger: hsl(0 72% 60%);
+
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --slidev-theme-primary: hsl(217 91% 60%);
+  --slidev-slide-container-background: var(--bg);
+}
+
+html,
+body,
+#app {
+  background: #000;
+  font-family: var(--font-sans);
+}
+
+.slidev-layout {
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: 'rlig' 1, 'calt' 1, 'ss01' 1, 'cv11' 1;
+  -webkit-font-smoothing: antialiased;
+  padding: 0;
+}
+
+.slidev-page {
+  background: var(--bg);
+}
+
+.slidev-layout h1,
+.slidev-layout h2,
+.slidev-layout h3 {
+  font-family: var(--font-sans);
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  text-wrap: balance;
+  margin: 0;
+  line-height: 1.04;
+}
+
+.slidev-layout p {
+  margin: 0;
+}
+
+.slidev-layout code,
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'zero' 1;
+}
+
+.slidev-layout code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+::selection {
+  background: hsl(217 91% 60% / 0.25);
+}
+
+/* ---------- shared primitives ---------- */
+
+/* Small label above a heading, as on the website (.eyebrow) */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Bordered panel with a hairline shadow (.surface) */
+.surface {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 hsl(0 0% 100% / 0.03) inset, 0 24px 48px -24px hsl(0 0% 0% / 0.7);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  color: var(--muted-fg);
+  background: hsl(240 5% 6.5% / 0.8);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--success);
+  display: inline-block;
+}
+
+.dot.pulse {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+.text-muted {
+  color: var(--muted-fg);
+}
+
+.text-faint {
+  color: var(--faint);
+}
+
+.text-blue {
+  color: var(--primary);
+}
+
+.text-green {
+  color: var(--success);
+}
+
+.text-red {
+  color: var(--danger);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline grid divider list, like the website's "How it works" */
+.hairline-grid {
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.hairline-grid > * {
+  background: var(--card);
+}
+
+/* Highlighter underline used on key words */
+.mark {
+  position: relative;
+  white-space: nowrap;
+}
+
+.mark::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.04em;
+  height: 0.08em;
+  background: var(--primary);
+  transform-origin: left;
+  animation: draw-line 0.9s var(--ease-out) 0.5s both;
+}
+
+/* ---------- motion ---------- */
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes draw-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Staggered entrance for elements on the active slide */
+.rise {
+  animation: rise 0.7s var(--ease-out) both;
+}
+
+.d1 { animation-delay: 0.08s; }
+.d2 { animation-delay: 0.16s; }
+.d3 { animation-delay: 0.24s; }
+.d4 { animation-delay: 0.32s; }
+.d5 { animation-delay: 0.4s; }
+.d6 { animation-delay: 0.48s; }
+.d7 { animation-delay: 0.56s; }
+.d8 { animation-delay: 0.64s; }
+
+/* Slidev click reveals: soft rise instead of a plain fade */
+.slidev-vclick-target {
+  transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out), filter 0.45s var(--ease-out);
+}
+
+.slidev-vclick-hidden {
+  opacity: 0 !important;
+  transform: translateY(10px);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .mark::after {
+    animation: none;
+  }
+}
+
+/* ---------- slide transition: soft rise with a short blur ---------- */
+.recon-enter-active,
+.recon-leave-active {
+  transition:
+    opacity 0.55s var(--ease-out),
+    transform 0.55s var(--ease-out),
+    filter 0.55s var(--ease-out);
+}
+
+.recon-enter-from {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+}
+
+.recon-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+  filter: blur(6px);
+}
+
+/* ---------- resets for the default theme's prose styles ---------- */
+.slidev-layout ul,
+.slidev-layout ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.slidev-layout li {
+  margin: 0;
+  padding-left: 0;
+}
+
+.print-slide-container {
+  background: var(--bg) !important;
+}
+
+/* the default theme paints the slide container #121212; use Recon's background */
+.slidev-slide-container,
+#slide-content {
+  background: var(--bg) !important;
+}
